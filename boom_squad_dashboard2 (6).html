@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boom Squad Week on Week</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#f5f4f0;--surface:#fff;--surface2:#f0eeea;--border:rgba(0,0,0,0.08);--text:#1a1a18;--muted:#6b6a65;--radius:12px;--green:#3B6D11;--red:#A32D2D;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.header h1{font-size:17px;font-weight:600;}
+.header p{font-size:12px;color:var(--muted);margin-top:2px;}
+.main{padding:24px 28px;max-width:1200px;margin:0 auto;}
+.section-label{font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;margin-top:24px;}
+.section-label:first-child{margin-top:0;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px;}
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:18px 20px;}
+.card-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px;}
+.leader-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px 22px;display:flex;align-items:center;gap:14px;}
+.avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0;}
+.leader-name{font-size:16px;font-weight:600;}
+.leader-score{font-size:28px;font-weight:700;margin-top:2px;}
+.leader-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.lb-row:last-child{border-bottom:none;}
+.lb-rank{font-size:13px;font-weight:700;width:20px;flex-shrink:0;color:var(--muted);}
+.lb-rank.gold{color:#BA7517;}
+.lb-rank.silver{color:#888780;}
+.lb-rank.bronze{color:#993C1D;}
+.lb-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.lb-name{flex:1;font-size:13px;font-weight:500;}
+.lb-track-wrap{width:90px;flex-shrink:0;}
+.lb-track{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.lb-fill{height:100%;border-radius:3px;}
+.lb-score{font-size:13px;font-weight:700;width:34px;text-align:right;flex-shrink:0;}
+.lb-delta{font-size:11px;width:44px;text-align:right;flex-shrink:0;}
+.delta-up{color:var(--green);}
+.delta-down{color:var(--red);}
+.delta-flat{color:var(--muted);}
+.member-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.member-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;}
+.member-card-header{padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.member-card-body{padding:12px 16px;}
+.prod-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.prod-row:last-child{margin-bottom:0;}
+.prod-name{font-size:11px;color:var(--muted);width:120px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prod-track{flex:1;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.prod-fill{height:100%;border-radius:3px;}
+.prod-score{font-size:11px;font-weight:600;width:28px;text-align:right;flex-shrink:0;}
+.prod-delta{font-size:10px;width:36px;text-align:right;flex-shrink:0;}
+.week-tabs{display:flex;gap:8px;margin-bottom:16px;}
+.week-tab{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;}
+.week-tab.active{background:var(--text);color:#fff;border-color:var(--text);}
+@media(max-width:720px){.main{padding:14px;}.three-col,.two-col,.member-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Boom Squad week on week</h1>
+    <p>7 Apr 2026 vs 14 Apr 2026</p>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="section-label">Leaders</div>
+  <div class="three-col" id="leaders"></div>
+
+  <div class="section-label">Overall leaderboard</div>
+  <div class="week-tabs">
+    <div class="week-tab active" onclick="switchTab('combined',this)">Combined</div>
+    <div class="week-tab" onclick="switchTab('w1',this)">7 Apr</div>
+    <div class="week-tab" onclick="switchTab('w2',this)">14 Apr</div>
+  </div>
+  <div class="card" id="lb-overall"></div>
+
+  <div class="section-label">Week on week — client scores</div>
+  <div class="member-grid" id="memberCards"></div>
+
+  <div class="section-label">Score trend</div>
+  <div class="card" style="margin-bottom:24px;">
+    <div style="position:relative;height:240px;"><canvas id="trendChart" role="img" aria-label="Score trend week on week"></canvas></div>
+  </div>
+
+</div>
+
+<script>
+const TEAM_META = {
+  'Sidra / Zain': {color:'#378ADD',bg:'#E6F1FB',dark:'#0C447C',initials:'SZ'},
+  'Ahmed':        {color:'#1D9E75',bg:'#E1F5EE',dark:'#085041',initials:'AH'},
+  'Tatiana':      {color:'#D4537E',bg:'#FBEAF0',dark:'#72243E',initials:'TA'},
+};
+
+const W1 = {
+  label: '7 Apr',
+  teams: [
+    {name:'Sidra / Zain', clients:[
+      {name:'Neptune',    total:2.68},
+      {name:'Trinity',    total:2.42},
+      {name:'7OH',        total:2.83},
+      {name:'Golden',     total:2.60},
+    ]},
+    {name:'Ahmed', clients:[
+      {name:'Torch Hemp',       total:2.80},
+      {name:'Torch Drink',      total:2.86},
+      {name:'Pressure LA',      total:2.87},
+      {name:'Wonderland Choc.', total:2.70},
+      {name:'TGH',              total:2.29},
+      {name:'Grindset Labs',    total:1.91},
+    ]},
+    {name:'Tatiana', clients:[
+      {name:'Carmen\'s Med.',total:2.40},
+      {name:'Sticky Green',  total:2.78},
+      {name:'Stigma',        total:2.85},
+      {name:'Purple Haze',   total:2.49},
+      {name:'Vega',          total:2.11},
+    ]},
+  ]
+};
+
+const W2 = {
+  label: '14 Apr',
+  teams: [
+    {name:'Sidra / Zain', clients:[
+      {name:'Golden Daze',    total:2.553},
+      {name:'7OHMZ',          total:2.860},
+      {name:'Neptune Imports',total:3.392},
+      {name:'Trinity Hemp',   total:2.757},
+    ]},
+    {name:'Ahmed', clients:[
+      {name:'Torch Hemp',   total:3.039},
+      {name:'Torch Drinks', total:3.278},
+      {name:'Wonderland',   total:2.383},
+      {name:'Pressure LA',  total:2.738},
+      {name:'TGH',          total:2.244},
+      {name:'Grindset Labz',total:2.958},
+    ]},
+    {name:'Tatiana', clients:[
+      {name:'Carmens',        total:2.315},
+      {name:'Sticky Green',   total:2.803},
+      {name:'Stigma THC',     total:2.781},
+      {name:'The Purple Haze',total:2.593},
+      {name:'Vega Genetics',  total:2.035},
+    ]},
+  ]
+};
+
+const avg = arr => arr.reduce((a,b)=>a+b,0)/arr.length;
+
+function teamAvg(week, teamName){
+  const t = week.teams.find(t=>t.name===teamName);
+  return t ? avg(t.clients.map(c=>c.total)) : 0;
+}
+
+function deltaHTML(d){
+  if(d===null||isNaN(d)||Math.abs(d)<0.005) return '<span class="delta-flat">—</span>';
+  return `<span class="${d>0?'delta-up':'delta-down'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(2)}</span>`;
+}
+
+function getLeader(week){
+  const scores = Object.keys(TEAM_META).map(n=>({name:n,score:teamAvg(week,n)}));
+  return scores.sort((a,b)=>b.score-a.score)[0];
+}
+
+function getCombinedLeader(){
+  const scores = Object.keys(TEAM_META).map(n=>({
+    name:n,
+    score: avg([teamAvg(W1,n), teamAvg(W2,n)])
+  }));
+  return scores.sort((a,b)=>b.score-a.score)[0];
+}
+
+// Leaders
+const l1 = getLeader(W1);
+const l2 = getLeader(W2);
+const lc = getCombinedLeader();
+
+function leaderCard(label, leader, sub){
+  const m = TEAM_META[leader.name];
+  return `<div class="leader-card">
+    <div class="avatar" style="background:${m.bg};color:${m.dark}">${m.initials}</div>
+    <div>
+      <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">${label}</div>
+      <div class="leader-name" style="color:${m.color}">${leader.name}</div>
+      <div class="leader-score" style="color:${m.color}">${leader.score.toFixed(2)}</div>
+      <div class="leader-sub">${sub}</div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('leaders').innerHTML =
+  leaderCard('Week 1 leader — 7 Apr', l1, 'avg total score') +
+  leaderCard('Week 2 leader — 14 Apr', l2, 'avg total score') +
+  leaderCard('Combined leader', lc, 'both weeks avg');
+
+// Leaderboard
+function renderLB(mode){
+  const teams = Object.keys(TEAM_META).map(name=>{
+    const s1 = teamAvg(W1, name);
+    const s2 = teamAvg(W2, name);
+    const sc = avg([s1,s2]);
+    return {name, s1, s2, sc, meta:TEAM_META[name]};
+  });
+
+  let sorted, getScore, getDelta;
+  if(mode==='w1'){
+    sorted = [...teams].sort((a,b)=>b.s1-a.s1);
+    getScore = t=>t.s1; getDelta = ()=>null;
+  } else if(mode==='w2'){
+    sorted = [...teams].sort((a,b)=>b.s2-a.s2);
+    getScore = t=>t.s2; getDelta = t=>t.s2-t.s1;
+  } else {
+    sorted = [...teams].sort((a,b)=>b.sc-a.sc);
+    getScore = t=>t.sc; getDelta = ()=>null;
+  }
+
+  const rc = i=>i===0?'gold':i===1?'silver':'bronze';
+  document.getElementById('lb-overall').innerHTML = sorted.map((t,i)=>`
+    <div class="lb-row">
+      <span class="lb-rank ${rc(i)}">${i+1}</span>
+      <div class="lb-avatar" style="background:${t.meta.bg};color:${t.meta.dark}">${t.meta.initials}</div>
+      <span class="lb-name">${t.name}</span>
+      <div class="lb-track-wrap"><div class="lb-track"><div class="lb-fill" style="width:${(getScore(t)/5*100).toFixed(1)}%;background:${t.meta.color}"></div></div></div>
+      <span class="lb-score" style="color:${t.meta.color}">${getScore(t).toFixed(2)}</span>
+      <span class="lb-delta">${getDelta(t)!==null?deltaHTML(getDelta(t)):'<span class="delta-flat">—</span>'}</span>
+    </div>`).join('');
+}
+
+let activeTab = 'combined';
+function switchTab(mode, el){
+  activeTab = mode;
+  document.querySelectorAll('.week-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderLB(mode);
+}
+renderLB('combined');
+
+// Member cards with WoW
+const grid = document.getElementById('memberCards');
+W2.teams.forEach(t2=>{
+  const meta = TEAM_META[t2.name];
+  const t1 = W1.teams.find(t=>t.name===t2.name);
+  const teamAvg2 = avg(t2.clients.map(c=>c.total));
+  const teamAvg1 = t1 ? avg(t1.clients.map(c=>c.total)) : null;
+
+  const d = document.createElement('div');
+  d.className = 'member-card';
+  d.innerHTML = `
+    <div class="member-card-header">
+      <div class="avatar" style="background:${meta.bg};color:${meta.dark};width:36px;height:36px;font-size:12px">${meta.initials}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${t2.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${t2.clients.length} clients this week</div>
+      </div>
+      <div>
+        <div style="font-size:14px;font-weight:700;color:${meta.color};text-align:right">${teamAvg2.toFixed(2)}</div>
+        <div style="font-size:11px;text-align:right">${teamAvg1!==null?deltaHTML(teamAvg2-teamAvg1):'—'}</div>
+      </div>
+    </div>
+    <div class="member-card-body">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">
+        <span>Client</span><span style="display:flex;gap:28px"><span>Score</span><span>vs last wk</span></span>
+      </div>
+      ${t2.clients.map(c=>{
+        const prev = t1 ? t1.clients.find(p=>
+          p.name.toLowerCase().replace(/[^a-z]/g,'').includes(c.name.toLowerCase().replace(/[^a-z]/g,'').slice(0,5)) ||
+          c.name.toLowerCase().replace(/[^a-z]/g,'').includes(p.name.toLowerCase().replace(/[^a-z]/g,'').slice(0,5))
+        ) : null;
+        return `<div class="prod-row">
+          <span class="prod-name">${c.name}</span>
+          <div class="prod-track"><div class="prod-fill" style="width:${(c.total/5*100).toFixed(1)}%;background:${meta.color}"></div></div>
+          <span class="prod-score" style="color:${meta.color}">${c.total.toFixed(2)}</span>
+          <span class="prod-delta">${prev?deltaHTML(c.total-prev.total):'<span class="delta-flat">new</span>'}</span>
+        </div>`;
+      }).join('')}
+      <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;color:var(--muted)">Team average</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${teamAvg1!==null?`<span style="font-size:11px;color:var(--muted)">${teamAvg1.toFixed(2)} → </span>`:''}
+          <span style="font-size:13px;font-weight:700;color:${meta.color}">${teamAvg2.toFixed(2)}</span>
+          ${teamAvg1!==null?deltaHTML(teamAvg2-teamAvg1):''}
+        </div>
+      </div>
+    </div>`;
+  grid.appendChild(d);
+});
+
+// Trend chart
+new Chart(document.getElementById('trendChart'),{
+  type:'line',
+  data:{
+    labels:['7 Apr','14 Apr'],
+    datasets: Object.keys(TEAM_META).map(name=>{
+      const m = TEAM_META[name];
+      return {
+        label:name,
+        data:[teamAvg(W1,name), teamAvg(W2,name)].map(v=>+v.toFixed(2)),
+        borderColor:m.color, backgroundColor:m.color+'22',
+        borderWidth:2.5, pointRadius:6, pointBackgroundColor:m.color,
+        tension:0.3,
+      };
+    })
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},boxWidth:10,padding:12}}},
+    scales:{
+      y:{min:2,max:4,ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}},
+      x:{ticks:{font:{size:11}},grid:{display:false}}
+    }
+  }
+});
+</script>
+</body>
+</html>
